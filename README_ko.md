@@ -48,7 +48,7 @@
 | 파라미터 | 타입 | 기본값 | 설명 |
 |----------|------|--------|------|
 | `text` | STRING | (필수) | 입력 프롬프트 텍스트 |
-| `replace_underscores` | BOOLEAN | True | 언더스코어를 공백으로 변환 |
+| `replace_underscores` | BOOLEAN | True | 언더스코어를 공백으로 변환. `fixed_tags`의 태그는 그대로 둠 |
 | `filter_tags` | BOOLEAN | True | 블랙리스트 태그 제거 |
 | `filter_subtags` | BOOLEAN | True | 중복/불필요 서브태그 제거 |
 | `filter_colors` | BOOLEAN | True | 같은 대상의 색 중복 제거 (FilterColors) |
@@ -56,7 +56,7 @@
 | `auto_break` | BOOLEAN | False | 75토큰 제한을 위한 자동 BREAK 삽입 |
 | `clip` | CLIP | (선택) | `auto_break` 사용 시 필요 |
 | `blacklist_tags` | STRING | "" | 쉼표로 구분된 블랙리스트 (와일드카드 지원) |
-| `fixed_tags` | STRING | "" | 필터링에 관계없이 보존할 태그 |
+| `fixed_tags` | STRING | "" | 필터링에 관계없이 적힌 그대로 보존할 태그 (예: 트리거 워드 `hcr_generator`) |
 
 | 출력 | 설명 |
 |------|------|

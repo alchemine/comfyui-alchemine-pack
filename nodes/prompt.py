@@ -360,8 +360,18 @@ class ProcessTags(BasePrompt):
 
         filtered_tags_list = []
 
+        # The filters recognise fixed tags by spelling, so the fixed tags
+        # get the same underscores replaced; the output gets them back as
+        # written -- "hcr_generator" is a trigger word, not a tag to respell.
+        written = {}
         if replace_underscores:
+            written = {
+                t.replace("_", " ").strip(): t.strip()
+                for t in re.split(r"BREAK|,", fixed_tags)
+                if "_" in t
+            }
             text = ReplaceUnderscores.execute(text=text)[0]
+            fixed_tags = ReplaceUnderscores.execute(text=fixed_tags)[0]
 
         if filter_tags:
             text, cur_filtered_tags = FilterTags.execute(
@@ -385,7 +395,7 @@ class ProcessTags(BasePrompt):
             (filter_plurals, FilterPlurals),
         ):
             if enabled:
-                text, cur_filtered_tags = node.execute(text=text)
+                text, cur_filtered_tags = node.execute(text=text, fixed_tags=fixed_tags)
                 if cur_filtered_tags:
                     filtered_tags_list.append(cur_filtered_tags)
 
@@ -399,6 +409,12 @@ class ProcessTags(BasePrompt):
             for i, sep in enumerate(separators):
                 if i + 1 < len(groups):
                     text += sep + groups[i + 1]
+
+        if written:
+            text = "".join(
+                p.replace(p.strip(), written[p.strip()]) if p.strip() in written else p
+                for p in re.split(r"(BREAK|,)", text)
+            )
 
         return (text, filtered_tags_list)
 
@@ -851,6 +867,7 @@ class FilterColors(BasePrompt):
     A colour is any value under the "color" key of resources/wildcards.yaml,
     the list FilterTags expands <color> from. What follows the colour names
     the thing, so "black hair, black dress" are two things and both stay.
+    Tags in fixed_tags are never dropped, but still claim their thing.
 
     Examples:
         Input: 1girl, red dress, blue dress, white shirt, black shirt
@@ -870,8 +887,9 @@ class FilterColors(BasePrompt):
     @classmethod
     @exception_handler
     @log_prompt
-    def execute(cls, text: str) -> tuple[str, str]:
+    def execute(cls, text: str, fixed_tags: str = "") -> tuple[str, str]:
         """Keep the first colour of each thing in a prompt."""
+        fixed = {cls.remove_weight(t) for t in re.split(r"BREAK|,", fixed_tags)}
         with open(WILDCARD_PATH) as f:
             colors = yaml.safe_load(f)["color"]
         # longest first, so "light blue dress" is not read as a "blue" something
@@ -883,7 +901,7 @@ class FilterColors(BasePrompt):
             if not (match := pattern.fullmatch(tag)):
                 return False
             thing = match.group(2)
-            if thing in seen:
+            if thing in seen and tag not in fixed:
                 return True
             seen.add(thing)
             return False
@@ -903,6 +921,7 @@ class FilterPlurals(BasePrompt):
     crude -- a trailing "s" comes off any word of four letters or more --
     which is all a comparison between two tags of the same prompt needs:
     "glasses" does not turn into "glass", and "ass" is left alone.
+    Tags in fixed_tags are never dropped.
 
     Examples:
         Input: 1girl, arm up, arms up, smile
@@ -922,8 +941,9 @@ class FilterPlurals(BasePrompt):
     @classmethod
     @exception_handler
     @log_prompt
-    def execute(cls, text: str) -> tuple[str, str]:
+    def execute(cls, text: str, fixed_tags: str = "") -> tuple[str, str]:
         """Keep the first of two tags that differ only by a plural "s"."""
+        fixed = {cls.remove_weight(t) for t in re.split(r"BREAK|,", fixed_tags)}
         first = {}
 
         def respelled(tag):
@@ -931,7 +951,7 @@ class FilterPlurals(BasePrompt):
                 w[:-1] if len(w) > 3 and w.endswith("s") else w for w in tag.split(" ")
             )
             # the same tag twice is a duplicate, not a plural
-            return first.setdefault(singular, tag) != tag
+            return first.setdefault(singular, tag) != tag and tag not in fixed
 
         return cls.drop_tags(text, respelled)
 
