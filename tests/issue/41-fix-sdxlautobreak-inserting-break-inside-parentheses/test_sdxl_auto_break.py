@@ -9,8 +9,7 @@ START, END, PAD = 1, 2, 0
 class FakeClip:
     """One token per word or punctuation mark, as CLIP splits them.
 
-    Like ComfyUI, only the first 77 token chunk is returned here, which is all
-    SDXLAutoBreak reads.
+    Like ComfyUI, every 77 token chunk is returned, each with up to 75 tokens.
     """
 
     tokenizer = types.SimpleNamespace(
@@ -18,9 +17,9 @@ class FakeClip:
     )
 
     def tokenize(self, text):
-        words = re.findall(r"\w+|[^\w\s]", text)
-        chunk = [(START, 1.0)] + [(10, 1.0)] * min(len(words), 75) + [(END, 1.0)]
-        return {"g": [chunk]}
+        n = len(re.findall(r"\w+|[^\w\s]", text))
+        sizes = [min(75, n - i) for i in range(0, n, 75)] or [0]
+        return {"g": [[(START, 1.0)] + [(10, 1.0)] * k + [(END, 1.0)] for k in sizes]}
 
 
 @pytest.fixture
