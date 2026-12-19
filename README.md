@@ -48,7 +48,7 @@ Nodes that moved out of this pack kept their node ids, so existing workflows loa
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `text` | STRING | (required) | Input prompt text |
-| `replace_underscores` | BOOLEAN | True | Replace underscores with spaces |
+| `replace_underscores` | BOOLEAN | True | Replace underscores with spaces; tags in `fixed_tags` keep theirs |
 | `filter_tags` | BOOLEAN | True | Remove blacklisted tags |
 | `filter_subtags` | BOOLEAN | True | Remove duplicate/unnecessary subtags |
 | `filter_colors` | BOOLEAN | True | Keep one colour per thing (FilterColors) |
@@ -56,7 +56,7 @@ Nodes that moved out of this pack kept their node ids, so existing workflows loa
 | `auto_break` | BOOLEAN | False | Auto-insert BREAK for 75-token limit |
 | `clip` | CLIP | (optional) | Required for `auto_break` |
 | `blacklist_tags` | STRING | "" | Comma-separated blacklist (supports wildcards) |
-| `fixed_tags` | STRING | "" | Tags to preserve regardless of filtering |
+| `fixed_tags` | STRING | "" | Tags to preserve regardless of filtering, spelled as written (e.g. a trigger word `hcr_generator`) |
 
 | Output | Description |
 |--------|-------------|
