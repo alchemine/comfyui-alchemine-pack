@@ -745,7 +745,8 @@ class SDXLTokenAnalyzer(BasePrompt):
                 # NOTE: tid can be a Tensor for embeddings, so we check if it's an integer first
                 tid_weight_pairs = []
                 embedding_indices = []
-                for idx, (tid, weight) in enumerate(tokens[tokenizer_id][0]):
+                # Every 77 token chunk, so a segment over 75 tokens shows them all
+                for tid, weight in (p for chunk in tokens[tokenizer_id] for p in chunk):
                     if not isinstance(tid, numbers.Integral):
                         # Embedding tensor - mark position
                         embedding_indices.append(len(tid_weight_pairs))
@@ -1036,9 +1037,11 @@ class SDXLAutoBreak(BasePrompt):
                     tokenizer.end_token,
                     tokenizer.pad_token,
                 ]
+                # Every 77 token chunk: the first one holds at most 75 tokens
                 return sum(
                     1
-                    for tid, _ in toks[k][0]
+                    for chunk in toks[k]
+                    for tid, _ in chunk
                     if not isinstance(tid, numbers.Integral)
                     or tid not in special_tokens
                 )
@@ -1061,11 +1064,11 @@ class SDXLAutoBreak(BasePrompt):
 
             n_words = len(words)
             if n_words >= 2:
-                # NOTE: token count 75 can be overflow or fit. But, 'fit' case is ignored.
-                if count(seg[: word_ends[n_words - 1]]) >= 75:
+                # ComfyUI puts up to 75 tokens in one chunk
+                if count(seg[: word_ends[n_words - 1]]) > 75:
                     for i in range(n_words - 1, 0, -1):
                         prefix = seg[: word_ends[i - 1]]  # i번째 단어까지 원본 그대로
-                        if count(prefix) < 75:
+                        if count(prefix) <= 75:
                             suffix = re.sub(r"^[,\s]*", "", seg[word_ends[i - 1] :])
                             result = f"{prefix}\n\nBREAK\n{split(suffix)}"
                             break

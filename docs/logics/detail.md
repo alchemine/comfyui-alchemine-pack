@@ -31,7 +31,7 @@ Process Tags 노드가 프롬프트를 다듬는 순서를 단계마다 적는�
 - 입력: 복수형을 거른 프롬프트, 적힌 모양 표
 - 출력: processed_text
 - 로직:
-  1. BREAK 넣기: auto_break가 켜져 있고 clip 입력이 이어져 있으면 CLIP 토큰 75개를 넘지 않게 BREAK를 넣고, 아니면 입력에 있던 BREAK를 원래 앞뒤 공백 그대로 되돌림
+  1. BREAK 넣기: auto_break가 켜져 있고 clip 입력이 이어져 있으면 구간이 CLIP 토큰 75개를 넘을 때만 BREAK를 넣어 앞부분을 75개 이하에서 가장 길게 남기고, 아니면 입력에 있던 BREAK를 원래 앞뒤 공백 그대로 되돌림
   2. 적힌 모양 돌려놓기: 프롬프트를 BREAK와 쉼표로 나눠, 적힌 모양 표에 있는 태그만 적힌 모양으로 바꿈. 예: fixed `hcr_generator` 와 text의 `hcr generator` 는 밑줄 바꾸기 뒤 같은 태그가 되어 blacklist 거르기에서 하나만 남고, 여기서 `hcr_generator` 로 돌아감
 - 외부 호출: 없음
 - 실패 시 동작: replace_underscores가 꺼져 있으면 표가 비어 아무것도 바꾸지 않음

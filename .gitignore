@@ -7,3 +7,5 @@ __pycache__/
 playground/
 resources/*
 !resources/wildcards.yaml
+
+docs/experiments/*/data/
